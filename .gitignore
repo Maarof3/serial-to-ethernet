@@ -1,0 +1,15 @@
+.venv/
+venv/
+build/
+dist/
+__pycache__/
+*.pyc
+*.pyo
+*.spec
+*.log
+logs/
+.pytest_cache/
+.coverage
+htmlcov/
+.idea/
+.vscode/
