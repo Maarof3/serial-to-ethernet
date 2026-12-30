@@ -83,8 +83,8 @@ def test_gui_bridge_end_to_end(qapp, tmp_path, errors):
 
 
 def test_render_and_buffer():
-    assert render_chunk("S>N", b"A\r\n\x00", False) == "[SER → NET] A\\r\\n\\x00"
-    assert render_chunk("N>S", b"\x01\xff", True) == "[NET → SER] 01 FF"
+    assert render_chunk("S>N", b"A\r\n\x00", False) == "[SER -> NET] A\\r\\n\\x00"
+    assert render_chunk("N>S", b"\x01\xff", True) == "[NET -> SER] 01 FF"
     buf = TrafficBuffer(cap=100)
     buf.push("S>N", b"a" * 60)
     buf.push("S>N", b"b" * 60)  # exceeds cap -> skipped
@@ -98,7 +98,11 @@ def test_render_and_buffer():
 def test_window_title_icon_and_counters(qapp, tmp_path):
     from PySide6.QtWidgets import QLabel
 
+    import serial_bridge
     from serial_bridge.icon import build_app_icon, write_ico
+
+    assert serial_bridge.__author__ == "mmaarof"
+    assert "GPL-3.0" in serial_bridge.__license__
 
     w = MainWindow(ConfigManager(tmp_path / "c.json"))
     assert w.windowTitle() == "Serial-to-Ethernet Bridge v1.0.0"

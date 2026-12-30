@@ -52,12 +52,13 @@ jobs:
         run: |
           $PSNativeCommandUseErrorActionPreference = $false
           $tag = "v1.0.0"
-          $notes = @"
-          ### Ready-to-Run Single-File Portable Windows App
-          Download **`SerialToEthernetBridge.exe`** below, place it directly on your Desktop or USB drive, and double-click to run.
-          - **Zero installation required** (no Python, no installer, no extra folders/DLLs).
-          - Settings & logs are stored in ``%LOCALAPPDATA%\SerialToEthernetBridge\``.
-          "@
+          $notes = @'
+          Standalone single-file Windows x64 executable (`SerialToEthernetBridge.exe`).
+
+          - Download `SerialToEthernetBridge.exe` and run directly on Windows 10/11 (no Python or installer required).
+          - Settings and logs are saved in `%LOCALAPPDATA%\SerialToEthernetBridge\`.
+          - Author: mmaarof | License: GPL-3.0
+          '@
           gh release view $tag *> $null
           if ($LASTEXITCODE -eq 0) {
               gh release upload $tag dist/SerialToEthernetBridge.exe --clobber

@@ -1,3 +1,6 @@
+# Copyright (C) 2026 mmaarof
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Vector-rendered Serial-to-Ethernet application icon (Qt + .ico builder)."""
 
 from __future__ import annotations

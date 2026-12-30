@@ -1,3 +1,6 @@
+# Copyright (C) 2026 mmaarof
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Bridge engine: wires a serial transport to a network endpoint.
 
 Threads:
@@ -83,7 +86,6 @@ class BridgeEngine:
         self._running = False
         self._failing = False
 
-    # ---------- public API ----------
     @property
     def running(self) -> bool:
         return self._running
@@ -108,7 +110,7 @@ class BridgeEngine:
                 serial.open()
             except SerialTransportError as exc:
                 raise BridgeError(str(exc)) from exc
-            except Exception as exc:  # noqa: BLE001
+            except Exception as exc:
                 raise BridgeError(f"Cannot open serial port: {exc}") from exc
             self.serial = serial
             self.cb.on_serial_status(True, f"Open: {self._serial_desc()}")
@@ -156,7 +158,6 @@ class BridgeEngine:
         self.cb.on_serial_status(False, "Closed")
         self.cb.on_net_status(False, "Stopped")
 
-    # ---------- internals ----------
     def _serial_desc(self) -> str:
         s = self.config.serial
         par = s.parity[0]
@@ -203,7 +204,7 @@ class BridgeEngine:
             except SerialTransportError as exc:
                 self._fail(str(exc))
                 return
-            except Exception as exc:  # noqa: BLE001
+            except Exception as exc:
                 self._fail(f"Serial read error: {exc}")
                 return
             if data:
@@ -223,7 +224,7 @@ class BridgeEngine:
             except SerialTransportError as exc:
                 self._fail(str(exc))
                 return
-            except Exception as exc:  # noqa: BLE001
+            except Exception as exc:
                 self._fail(f"Serial write error: {exc}")
                 return
 

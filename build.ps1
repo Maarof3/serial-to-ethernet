@@ -66,9 +66,12 @@ Write-Host "==> Building portable executable with PyInstaller ($modeFlag)" -Fore
 Get-Process -Name "SerialToEthernetBridge" -ErrorAction SilentlyContinue | Stop-Process -Force
 foreach ($d in "build", "dist") { if (Test-Path $d) { Remove-Item -Recurse -Force $d } }
 
+$verFile = Join-Path $PSScriptRoot "assets\version_info.txt"
+$verArgs = if (Test-Path $verFile) { @("--version-file", $verFile) } else { @() }
+
 & $py -m PyInstaller --noconfirm --clean `
     --windowed $modeFlag --name SerialToEthernetBridge `
-    --icon $icon `
+    --icon $icon @verArgs `
     --paths src `
     --hidden-import serial.tools.list_ports_windows `
     run_app.py

@@ -1,3 +1,6 @@
+# Copyright (C) 2026 mmaarof
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Network endpoints (TCP server, TCP client, UDP).
 
 Each endpoint owns its own background threads. Callbacks are invoked from

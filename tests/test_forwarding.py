@@ -7,7 +7,7 @@ from conftest import free_port, recv_exact, wait_until
 from serial_bridge.config import MODE_TCP_CLIENT, MODE_TCP_SERVER, MODE_UDP, AppConfig
 
 
-# ---------------------------------------------------------------- TCP server
+# TCP server
 def server_cfg(port, multi=False):
     c = AppConfig()
     c.network.mode = MODE_TCP_SERVER
@@ -99,7 +99,7 @@ def test_tcp_server_no_client_drops_counted(make_bridge):
     assert wait_until(lambda: eng.stats().dropped == 6)
 
 
-# ---------------------------------------------------------------- TCP client
+# TCP client
 class Server:
     def __init__(self, port=0):
         self.sock = socket.socket()
@@ -187,7 +187,7 @@ def test_tcp_client_no_reconnect_reports_error(make_bridge):
     assert not rec.net_connected()
 
 
-# ---------------------------------------------------------------- UDP
+# UDP
 def udp_cfg(bind_port, remote_port, reply=False, remote_host="127.0.0.1"):
     c = AppConfig()
     c.network.mode = MODE_UDP

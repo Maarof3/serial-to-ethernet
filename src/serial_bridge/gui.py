@@ -1,3 +1,6 @@
+# Copyright (C) 2026 mmaarof
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """PySide6 main window."""
 
 from __future__ import annotations
@@ -12,7 +15,7 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QDoubleSpinBox, QFormLayout
                                QMainWindow, QMessageBox, QPlainTextEdit, QPushButton,
                                QSpinBox, QStackedWidget, QVBoxLayout, QWidget)
 
-from . import APP_DISPLAY_NAME, __version__
+from . import APP_DISPLAY_NAME, __author__, __version__
 from .config import (BAUD_PRESETS, DATA_BITS, FLOW_CONTROLS, MAX_BAUD, MIN_BAUD, MODES,
                      PARITIES, STOP_BITS, AppConfig, ConfigError, ConfigManager)
 from .engine import BridgeCallbacks, BridgeEngine, BridgeError
@@ -34,7 +37,7 @@ def fmt_bytes(n: int) -> str:
 
 
 def render_chunk(direction: str, data: bytes, hex_view: bool) -> str:
-    arrow = "SER → NET" if direction == "S>N" else "NET → SER"
+    arrow = "SER -> NET" if direction == "S>N" else "NET -> SER"
     if hex_view:
         body = data.hex(" ").upper()
     else:
@@ -123,8 +126,11 @@ class MainWindow(QMainWindow):
         self.timer.timeout.connect(self._tick)
         self.timer.start()
 
-    # ------------------------------------------------------------ UI build
     def _build_ui(self) -> None:
+        help_menu = self.menuBar().addMenu("&Help")
+        about_act = help_menu.addAction("&About")
+        about_act.triggered.connect(self.show_about)
+
         central = QWidget()
         root = QVBoxLayout(central)
         top = QHBoxLayout()
@@ -136,7 +142,18 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(central)
         self.status_msg = QLabel("Ready")
         self.statusBar().addWidget(self.status_msg, 1)
+        self.statusBar().addPermanentWidget(QLabel(f"Author: {__author__} | GPL-3.0"))
         self.resize(900, 680)
+
+    def show_about(self) -> None:
+        QMessageBox.about(
+            self,
+            f"About {APP_DISPLAY_NAME}",
+            f"<b>{APP_DISPLAY_NAME} v{__version__}</b><br><br>"
+            "Bidirectional Serial (COM) to TCP/UDP Ethernet bridge.<br><br>"
+            f"Author: <b>{__author__}</b><br>"
+            "License: GNU General Public License v3.0 (GPL-3.0)",
+        )
 
     def _build_serial_group(self) -> QGroupBox:
         g = QGroupBox("Serial Settings")
@@ -319,7 +336,6 @@ class MainWindow(QMainWindow):
         v.addWidget(self.monitor)
         return g
 
-    # ------------------------------------------------------------ config <-> UI
     def refresh_ports(self) -> None:
         current = self.port_combo.currentData() or self.config.serial.port
         self.port_combo.clear()
@@ -368,7 +384,7 @@ class MainWindow(QMainWindow):
         if c.ui.geometry:
             try:
                 self.restoreGeometry(QByteArray.fromBase64(c.ui.geometry.encode()))
-            except Exception:  # noqa: BLE001
+            except Exception:
                 pass
 
     def collect_config(self) -> AppConfig:
@@ -408,7 +424,6 @@ class MainWindow(QMainWindow):
         except OSError as exc:
             self.status_msg.setText(f"Could not save settings: {exc}")
 
-    # ------------------------------------------------------------ bridge control
     def _callbacks(self) -> BridgeCallbacks:
         return BridgeCallbacks(
             on_serial_status=self.sig.serial_status.emit,
@@ -425,7 +440,7 @@ class MainWindow(QMainWindow):
         try:
             cfg.ensure_valid()
         except ConfigError as exc:
-            self._show_error("Invalid settings", "\n".join(f"• {e}" for e in exc.errors))
+            self._show_error("Invalid settings", "\n".join(f"- {e}" for e in exc.errors))
             return False
         self.save_config()
         kwargs = {"serial_factory": self.serial_factory} if self.serial_factory else {}
@@ -462,7 +477,6 @@ class MainWindow(QMainWindow):
         self.status_msg.setText(f"{title}: {text.splitlines()[0] if text else ''}")
         QMessageBox.critical(self, title, text)
 
-    # ------------------------------------------------------------ signal slots (GUI thread)
     @staticmethod
     def _set_led(label: QLabel, on: bool, warn: bool = False) -> None:
         color = "#2ecc71" if on else ("#f39c12" if warn else "#7f8c8d")
@@ -486,8 +500,7 @@ class MainWindow(QMainWindow):
         self._set_running(False)
         self._show_error("Bridge stopped", reason)
 
-    def _on_traffic(self, direction: str, data: bytes) -> None:  # worker thread
-        # Only plain Python attributes are read here (never Qt widgets).
+    def _on_traffic(self, direction: str, data: bytes) -> None:
         if self.monitor_on and not self.monitor_paused:
             self.traffic.push(direction, data)
 
@@ -523,7 +536,6 @@ class MainWindow(QMainWindow):
         sb = self.monitor.verticalScrollBar()
         sb.setValue(sb.maximum())
 
-    # ------------------------------------------------------------ window
     def bring_to_front(self) -> None:
         self.setWindowState((self.windowState() & ~Qt.WindowState.WindowMinimized)
                             | Qt.WindowState.WindowActive)

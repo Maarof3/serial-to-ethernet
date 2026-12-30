@@ -1,3 +1,6 @@
+# Copyright (C) 2026 mmaarof
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Serial transports: a real pyserial-backed one and an in-memory mock."""
 
 from __future__ import annotations
@@ -31,7 +34,7 @@ class PortInfo:
 def list_serial_ports() -> list[PortInfo]:
     try:
         ports = serial.tools.list_ports.comports()
-    except Exception:  # noqa: BLE001 - enumeration must never crash the UI
+    except Exception:
         return []
     infos = [PortInfo(p.device, p.description or "") for p in ports]
 
@@ -111,7 +114,7 @@ class PySerialTransport(SerialTransport):
         if ser is not None:
             try:
                 ser.close()
-            except Exception:  # noqa: BLE001
+            except Exception:
                 pass
 
 
@@ -154,7 +157,6 @@ class MockSerialTransport(SerialTransport):
     def close(self) -> None:
         self.is_open = False
 
-    # --- test helpers ---
     def inject(self, data: bytes) -> None:
         self._rx.put(bytes(data))
 

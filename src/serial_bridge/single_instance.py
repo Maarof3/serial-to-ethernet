@@ -1,3 +1,6 @@
+# Copyright (C) 2026 mmaarof
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Single-instance guard based on QLocalServer.
 
 The first instance listens on a per-user local socket. A second instance
@@ -19,7 +22,7 @@ from . import APP_NAME
 def _server_name() -> str:
     try:
         user = getpass.getuser()
-    except Exception:  # noqa: BLE001
+    except Exception:
         user = "user"
     digest = hashlib.sha1(user.encode("utf-8", "replace")).hexdigest()[:10]
     return f"{APP_NAME}-{digest}"
@@ -31,7 +34,7 @@ def _allow_foreground() -> None:
         try:
             import ctypes
             ctypes.windll.user32.AllowSetForegroundWindow(-1)  # ASFW_ANY
-        except Exception:  # noqa: BLE001
+        except Exception:
             pass
 
 

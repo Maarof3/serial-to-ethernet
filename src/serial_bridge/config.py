@@ -1,3 +1,6 @@
+# Copyright (C) 2026 mmaarof
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Configuration model, validation and persistence.
 
 Config is stored in ``%LOCALAPPDATA%\\SerialToEthernetBridge\\config.json`` on

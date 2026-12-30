@@ -1,3 +1,6 @@
+# Copyright (C) 2026 mmaarof
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Application entry point."""
 
 from __future__ import annotations
@@ -30,7 +33,7 @@ def main(argv: list[str] | None = None) -> int:
         try:
             import ctypes
             ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(f"{APP_NAME}.1.0")
-        except Exception:  # noqa: BLE001
+        except Exception:
             pass
 
     from PySide6.QtWidgets import QApplication, QMessageBox
