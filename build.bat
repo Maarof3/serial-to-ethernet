@@ -1,15 +1,20 @@
 @echo off
-rem Wrapper so build.ps1 can be run by double-click or from cmd.exe.
-rem Extra arguments are forwarded, e.g.:  build.bat -Clean -SkipTests
-powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0build.ps1" %*
+rem Double-click wrapper for build.ps1: builds the exe, creates the Desktop shortcut,
+rem launches the GUI (leaving it open), and keeps this console open until a key is pressed.
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0build.ps1" -CreateShortcut -Launch %*
 set "RC=%ERRORLEVEL%"
 echo.
 if "%RC%"=="0" (
-    echo BUILD SUCCEEDED. Your app is in: %~dp0dist\SerialToEthernetBridge\SerialToEthernetBridge.exe
+    echo ======================================================================
+    echo BUILD SUCCEEDED
+    echo Executable: %~dp0dist\SerialToEthernetBridge\SerialToEthernetBridge.exe
+    echo A shortcut "Serial-to-Ethernet Bridge" was also placed on your Desktop.
+    echo ======================================================================
 ) else (
-    echo BUILD FAILED with exit code %RC%. See the messages above.
+    echo ======================================================================
+    echo BUILD FAILED with exit code %RC%. See the error messages above.
+    echo ======================================================================
 )
-rem Keep the window open when launched by double-click so the result is visible.
 echo.
 pause
 exit /b %RC%

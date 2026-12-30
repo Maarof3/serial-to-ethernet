@@ -5,10 +5,19 @@
   Recreate the virtual environment from scratch.
 .PARAMETER SkipTests
   Do not run the pytest suite before building.
+.PARAMETER SmokeTest
+  Launch the built exe for 5 seconds to verify startup, then close it (for CI).
+.PARAMETER Launch
+  Launch the built exe after building and leave it running for interactive use.
+.PARAMETER CreateShortcut
+  Create or update the Desktop shortcut after building.
 #>
 param(
     [switch]$Clean,
     [switch]$SkipTests,
+    [switch]$SmokeTest,
+    [switch]$Launch,
+    [switch]$CreateShortcut,
     [string]$Python = "py"
 )
 $ErrorActionPreference = "Stop"
@@ -42,6 +51,7 @@ if (-not $SkipTests) {
 }
 
 Write-Host "==> Building with PyInstaller" -ForegroundColor Cyan
+Get-Process -Name "SerialToEthernetBridge" -ErrorAction SilentlyContinue | Stop-Process -Force
 foreach ($d in "build", "dist") { if (Test-Path $d) { Remove-Item -Recurse -Force $d } }
 & $py -m PyInstaller --noconfirm --clean `
     --windowed --onedir --name SerialToEthernetBridge `
@@ -53,14 +63,25 @@ if ($LASTEXITCODE -ne 0) { throw "PyInstaller failed" }
 $exe = Join-Path $PSScriptRoot "dist\SerialToEthernetBridge\SerialToEthernetBridge.exe"
 if (-not (Test-Path $exe)) { throw "Build output not found: $exe" }
 
-Write-Host "==> Smoke test: launching the exe for 5 seconds to verify it starts" -ForegroundColor Cyan
-Write-Host "    (the app window will open and then be closed automatically - this is expected)" -ForegroundColor DarkGray
-$p = Start-Process -FilePath $exe -PassThru
-Start-Sleep -Seconds 5
-if ($p.HasExited) { throw "Executable exited prematurely with code $($p.ExitCode)" }
-Stop-Process -Id $p.Id -Force
-Write-Host "    Smoke test passed - test instance closed." -ForegroundColor DarkGray
 Write-Host ""
 Write-Host "Build OK: $exe" -ForegroundColor Green
-Write-Host "Run .\scripts\create_desktop_shortcut.ps1 to add a Desktop shortcut,"
-Write-Host "or double-click the exe above to start the app."
+
+if ($CreateShortcut) {
+    & (Join-Path $PSScriptRoot "scripts\create_desktop_shortcut.ps1") -ExePath $exe
+} else {
+    Write-Host "Run .\scripts\create_desktop_shortcut.ps1 (or create_desktop_shortcut.bat) to add a Desktop shortcut."
+}
+
+if ($SmokeTest) {
+    Write-Host "==> Smoke test: launching the exe for 5 seconds, then closing it" -ForegroundColor Cyan
+    $p = Start-Process -FilePath $exe -PassThru
+    Start-Sleep -Seconds 5
+    if ($p.HasExited) { throw "Executable exited prematurely with code $($p.ExitCode)" }
+    Stop-Process -Id $p.Id -Force
+    Write-Host "Smoke test passed." -ForegroundColor Green
+} elseif ($Launch) {
+    Write-Host "==> Launching Serial-to-Ethernet Bridge..." -ForegroundColor Cyan
+    $p = Start-Process -FilePath $exe -PassThru
+    Start-Sleep -Seconds 2
+    if ($p.HasExited) { throw "Executable exited prematurely with code $($p.ExitCode)" }
+}

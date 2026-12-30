@@ -62,9 +62,11 @@ python run_app.py            # or: python -m serial_bridge.app (with src on PYTH
 
 ## Build the Windows .exe
 
+Double-click **`build.bat`** in File Explorer (which builds the `.exe`, creates the Desktop shortcut, launches the app, and keeps the console window open until you press a key), or run from PowerShell:
+
 ```powershell
-.\build.ps1          # or double-click build.bat
-# options: -Clean (fresh venv), -SkipTests, -Python <path-to-python.exe>
+.\build.ps1
+# options: -Clean (fresh venv), -SkipTests, -Launch, -CreateShortcut, -SmokeTest, -Python <path>
 ```
 
 `build.ps1` does the following:
@@ -72,24 +74,22 @@ python run_app.py            # or: python -m serial_bridge.app (with src on PYTH
 1. Creates or reuses `.venv` and installs `requirements-dev.txt`.
 2. Runs the test suite.
 3. Runs PyInstaller with `--windowed --onedir --name SerialToEthernetBridge`.
-4. Launches the exe for 5 seconds as a smoke test.
+4. Optionally creates the Desktop shortcut (`-CreateShortcut`), launches the app (`-Launch`), or runs a 5-second startup check and closes it (`-SmokeTest`, used in CI).
 
-The output is `dist\SerialToEthernetBridge\SerialToEthernetBridge.exe`. It runs on PCs without Python installed and opens no console window. Copy the whole folder when you move it.
+The output is `dist\SerialToEthernetBridge\SerialToEthernetBridge.exe`. It runs on PCs without Python installed and opens no console window. Copy the whole `dist\SerialToEthernetBridge` folder when you move it.
 
 ### Desktop shortcut
+
+`build.bat` creates **Serial-to-Ethernet Bridge.lnk** on your Desktop automatically. To create or recreate it separately, double-click **`create_desktop_shortcut.bat`** or run:
 
 ```powershell
 .\scripts\create_desktop_shortcut.ps1
 # or: .\scripts\create_desktop_shortcut.ps1 -ExePath "C:\Tools\SerialToEthernetBridge\SerialToEthernetBridge.exe"
 ```
 
-The script creates **Serial-to-Ethernet Bridge.lnk** on your Desktop. You can also double-click `create_desktop_shortcut.bat`.
+> If PowerShell scripts are blocked, run `powershell -ExecutionPolicy Bypass -File .\build.ps1`.
 
-> **Note:** At the end of the build, the app window opens for about 5 seconds and then closes by itself. This is an automatic check that the exe starts, not a crash. When you build by double-clicking `build.bat`, the window stays open afterwards so you can read the result.
-
-> If scripts are blocked, run `powershell -ExecutionPolicy Bypass -File .\build.ps1`.
-
-GitHub Actions (`.github/workflows/ci.yml`) runs the tests on Windows and Linux. It also builds the exe with `build.ps1` on `windows-latest` and uploads it as the **SerialToEthernetBridge-windows** artifact.
+GitHub Actions (`.github/workflows/ci.yml`) runs the tests on Windows and Linux. It also builds and smoke-tests the exe with `build.ps1 -SmokeTest` on `windows-latest` and uploads it as the **SerialToEthernetBridge-windows** artifact.
 
 ## Tests
 

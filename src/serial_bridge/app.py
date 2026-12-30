@@ -6,7 +6,7 @@ import logging
 import sys
 import traceback
 
-from . import APP_DISPLAY_NAME, APP_NAME
+from . import APP_NAME
 from .config import default_config_dir
 
 
@@ -33,7 +33,6 @@ def main(argv: list[str] | None = None) -> int:
 
     app = QApplication(sys.argv if argv is None else argv)
     app.setApplicationName(APP_NAME)
-    app.setApplicationDisplayName(APP_DISPLAY_NAME)
 
     guard = SingleInstance()
     if guard.notify_existing():

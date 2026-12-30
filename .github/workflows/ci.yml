@@ -37,10 +37,11 @@ jobs:
           python-version: "3.12"
       - name: Build exe (build.ps1)
         shell: pwsh
-        run: .\build.ps1 -Python python -SkipTests
+        run: .\build.ps1 -Python python -SkipTests -SmokeTest
       - uses: actions/upload-artifact@v5
         with:
           name: SerialToEthernetBridge-windows
           path: |
             dist/SerialToEthernetBridge/
             scripts/create_desktop_shortcut.ps1
+            create_desktop_shortcut.bat
