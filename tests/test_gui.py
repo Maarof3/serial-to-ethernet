@@ -93,3 +93,25 @@ def test_render_and_buffer():
     buf.push("S>N", b"c" * 50)
     chunks, _ = buf.drain(20)
     assert chunks == [("S>N", b"c" * 20)]
+
+
+def test_window_title_icon_and_counters(qapp, tmp_path):
+    from PySide6.QtWidgets import QLabel
+
+    from serial_bridge.icon import build_app_icon, write_ico
+
+    w = MainWindow(ConfigManager(tmp_path / "c.json"))
+    assert w.windowTitle() == "Serial-to-Ethernet Bridge v1.0.0"
+    assert w.windowTitle().count("Serial-to-Ethernet Bridge") == 1
+    assert not w.windowIcon().isNull()
+    assert not build_app_icon().isNull()
+
+    labels = {lbl.text() for lbl in w.findChildren(QLabel)}
+    for expected in ("Serial TX:", "Serial RX:", "Ethernet TX:", "Ethernet RX:", "Dropped:"):
+        assert expected in labels
+
+    ico_path = tmp_path / "icon.ico"
+    write_ico(ico_path)
+    raw = ico_path.read_bytes()
+    assert raw[:4] == b"\x00\x00\x01\x00" and len(raw) > 1000
+    w.close()

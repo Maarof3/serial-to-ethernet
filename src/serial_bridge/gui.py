@@ -16,6 +16,7 @@ from . import APP_DISPLAY_NAME, __version__
 from .config import (BAUD_PRESETS, DATA_BITS, FLOW_CONTROLS, MAX_BAUD, MIN_BAUD, MODES,
                      PARITIES, STOP_BITS, AppConfig, ConfigError, ConfigManager)
 from .engine import BridgeCallbacks, BridgeEngine, BridgeError
+from .icon import build_app_icon
 from .serial_transport import list_serial_ports
 
 MONITOR_MAX_LINES = 2000
@@ -111,6 +112,7 @@ class MainWindow(QMainWindow):
         self.sig.stopped.connect(self._on_stopped)
 
         self.setWindowTitle(f"{APP_DISPLAY_NAME} v{__version__}")
+        self.setWindowIcon(build_app_icon())
         self._build_ui()
         self.refresh_ports()
         self._apply_config(self.config)
@@ -242,10 +244,12 @@ class MainWindow(QMainWindow):
     def _build_controls(self) -> QGroupBox:
         g = QGroupBox("Bridge Controls")
         grid = QGridLayout(g)
+        grid.setHorizontalSpacing(10)
+        grid.setVerticalSpacing(6)
         self.start_btn = QPushButton("Start")
         self.stop_btn = QPushButton("Stop")
-        self.start_btn.setMinimumHeight(32)
-        self.stop_btn.setMinimumHeight(32)
+        self.start_btn.setMinimumHeight(30)
+        self.stop_btn.setMinimumHeight(30)
         self.start_btn.clicked.connect(self.start_bridge)
         self.stop_btn.clicked.connect(self.stop_bridge)
         grid.addWidget(self.start_btn, 0, 0)
@@ -264,14 +268,20 @@ class MainWindow(QMainWindow):
         grid.setColumnStretch(3, 1)
 
         self.counter_labels = {}
-        for i, (key, text) in enumerate((("serial_rx", "Serial RX"), ("serial_tx", "Serial TX"),
-                                         ("net_rx", "Net RX"), ("net_tx", "Net TX"),
-                                         ("dropped", "Dropped"))):
+        layout_spec = (
+            ("serial_tx", "Serial TX", 0, 4),
+            ("serial_rx", "Serial RX", 0, 6),
+            ("net_tx", "Ethernet TX", 1, 4),
+            ("net_rx", "Ethernet RX", 1, 6),
+            ("dropped", "Dropped", 2, 4),
+        )
+        for key, text, row, col in layout_spec:
             lbl = QLabel("0 B")
             lbl.setMinimumWidth(80)
             self.counter_labels[key] = lbl
-            grid.addWidget(QLabel(f"{text}:"), i % 3, 4 + (i // 3) * 2, Qt.AlignmentFlag.AlignRight)
-            grid.addWidget(lbl, i % 3, 5 + (i // 3) * 2)
+            grid.addWidget(QLabel(f"{text}:"), row, col, Qt.AlignmentFlag.AlignRight)
+            grid.addWidget(lbl, row, col + 1, Qt.AlignmentFlag.AlignLeft)
+
         self.reset_btn = QPushButton("Reset counters")
         self.reset_btn.clicked.connect(self.reset_counters)
         grid.addWidget(self.reset_btn, 2, 6, 1, 2)

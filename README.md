@@ -3,6 +3,11 @@
 A desktop GUI app (Python + PySide6) that bridges a serial/COM port to the network,
 forwarding raw bytes both ways: **Serial ⇄ TCP Server / TCP Client / UDP**.
 
+## Download Ready-Made Portable `.exe` (No Installation Needed)
+
+- **Direct 1-Click Download:** [**`SerialToEthernetBridge.exe`**](https://github.com/Maarof3/serial-to-ethernet/releases/latest/download/SerialToEthernetBridge.exe) (or view on [**GitHub Releases**](https://github.com/Maarof3/serial-to-ethernet/releases/latest))
+- **Single standalone file** — drop `SerialToEthernetBridge.exe` straight onto your Windows 10/11 Desktop or a USB drive and double-click. No Python, no installer, and no extra DLL folders required.
+
 ## Features
 
 - **Serial:** finds ports automatically (`COM3 - USB Serial Port`) and has a **Refresh** button.
@@ -14,7 +19,7 @@ forwarding raw bytes both ways: **Serial ⇄ TCP Server / TCP Client / UDP**.
   - **TCP Client:** remote host and port. Optional auto-reconnect with a retry interval.
   - **UDP:** local bind IP and port, remote target, and an optional *Reply to last sender*.
 - **Live status:** a light for the serial side and one for the Ethernet side.
-  - Counters for Serial RX/TX, Net RX/TX and dropped bytes, with a Reset button.
+  - Aligned counters for **Serial TX / Serial RX**, **Ethernet TX / Ethernet RX**, and **Dropped** bytes, with a Reset button.
 - **Traffic monitor:** ASCII or Hex view, plus Pause and Clear.
   - It keeps at most 2,000 lines and refreshes every 100 ms with a per-update byte limit.
   - Under very heavy traffic it skips display data (and says so) instead of freezing the GUI.
@@ -60,36 +65,35 @@ pip install -r requirements-dev.txt
 python run_app.py            # or: python -m serial_bridge.app (with src on PYTHONPATH)
 ```
 
-## Build the Windows .exe
+## Build the Windows `.exe` from Source
 
-Double-click **`build.bat`** in File Explorer (which builds the `.exe`, creates the Desktop shortcut, launches the app, and keeps the console window open until you press a key), or run from PowerShell:
+Double-click **`build.bat`** in File Explorer (which builds the single-file `.exe`, creates the Desktop shortcut, launches the app, and keeps the console window open until you press a key), or run from PowerShell:
 
 ```powershell
 .\build.ps1
-# options: -Clean (fresh venv), -SkipTests, -Launch, -CreateShortcut, -SmokeTest, -Python <path>
+# options: -Clean (fresh venv), -SkipTests, -OneDir, -Launch, -CreateShortcut, -SmokeTest, -Python <path>
 ```
 
 `build.ps1` does the following:
 
 1. Creates or reuses `.venv` and installs `requirements-dev.txt`.
 2. Runs the test suite.
-3. Runs PyInstaller with `--windowed --onedir --name SerialToEthernetBridge`.
-4. Optionally creates the Desktop shortcut (`-CreateShortcut`), launches the app (`-Launch`), or runs a 5-second startup check and closes it (`-SmokeTest`, used in CI).
+3. Runs PyInstaller with `--windowed --onefile --icon assets\icon.ico --name SerialToEthernetBridge` (pass `-OneDir` if you prefer a folder build).
+4. Optionally creates the Desktop shortcut (`-CreateShortcut`), launches the app (`-Launch`), or runs an 8-second startup check and closes it (`-SmokeTest`, used in CI).
 
-The output is `dist\SerialToEthernetBridge\SerialToEthernetBridge.exe`. It runs on PCs without Python installed and opens no console window. Copy the whole `dist\SerialToEthernetBridge` folder when you move it.
+The output is a single standalone file: `dist\SerialToEthernetBridge.exe`. Copy that single `.exe` anywhere (Desktop, USB stick, or another Windows PC without Python installed) and double-click to launch.
 
 ### Desktop shortcut
 
-`build.bat` creates **Serial-to-Ethernet Bridge.lnk** on your Desktop automatically. To create or recreate it separately, double-click **`create_desktop_shortcut.bat`** or run:
+You can copy `dist\SerialToEthernetBridge.exe` straight onto your Desktop, or create a shortcut via **`build.bat`**, double-clicking **`create_desktop_shortcut.bat`**, or running:
 
 ```powershell
 .\scripts\create_desktop_shortcut.ps1
-# or: .\scripts\create_desktop_shortcut.ps1 -ExePath "C:\Tools\SerialToEthernetBridge\SerialToEthernetBridge.exe"
 ```
 
 > If PowerShell scripts are blocked, run `powershell -ExecutionPolicy Bypass -File .\build.ps1`.
 
-GitHub Actions (`.github/workflows/ci.yml`) runs the tests on Windows and Linux. It also builds and smoke-tests the exe with `build.ps1 -SmokeTest` on `windows-latest` and uploads it as the **SerialToEthernetBridge-windows** artifact.
+GitHub Actions (`.github/workflows/ci.yml`) runs the tests on Windows and Linux, builds and smoke-tests the single-file `SerialToEthernetBridge.exe` on `windows-latest`, and automatically publishes it to [**GitHub Releases**](https://github.com/Maarof3/serial-to-ethernet/releases/latest).
 
 ## Tests
 

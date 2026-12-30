@@ -26,13 +26,22 @@ def _setup_logging() -> None:
 
 def main(argv: list[str] | None = None) -> int:
     _setup_logging()
+    if sys.platform == "win32":
+        try:
+            import ctypes
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(f"{APP_NAME}.1.0")
+        except Exception:  # noqa: BLE001
+            pass
+
     from PySide6.QtWidgets import QApplication, QMessageBox
 
     from .gui import MainWindow
+    from .icon import build_app_icon
     from .single_instance import SingleInstance
 
     app = QApplication(sys.argv if argv is None else argv)
     app.setApplicationName(APP_NAME)
+    app.setWindowIcon(build_app_icon())
 
     guard = SingleInstance()
     if guard.notify_existing():

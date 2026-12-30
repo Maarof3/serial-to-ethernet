@@ -1,12 +1,14 @@
 <#
 .SYNOPSIS
-  Builds dist\SerialToEthernetBridge\SerialToEthernetBridge.exe (windowed, onedir).
+  Builds standalone portable dist\SerialToEthernetBridge.exe (--onefile --windowed --icon).
 .PARAMETER Clean
   Recreate the virtual environment from scratch.
 .PARAMETER SkipTests
   Do not run the pytest suite before building.
+.PARAMETER OneDir
+  Build a folder distribution (dist\SerialToEthernetBridge\SerialToEthernetBridge.exe) instead of a single-file exe.
 .PARAMETER SmokeTest
-  Launch the built exe for 5 seconds to verify startup, then close it (for CI).
+  Launch the built exe briefly to verify startup, then close it (for CI).
 .PARAMETER Launch
   Launch the built exe after building and leave it running for interactive use.
 .PARAMETER CreateShortcut
@@ -15,6 +17,7 @@
 param(
     [switch]$Clean,
     [switch]$SkipTests,
+    [switch]$OneDir,
     [switch]$SmokeTest,
     [switch]$Launch,
     [switch]$CreateShortcut,
@@ -50,38 +53,54 @@ if (-not $SkipTests) {
     if ($LASTEXITCODE -ne 0) { throw "Tests failed - aborting build" }
 }
 
-Write-Host "==> Building with PyInstaller" -ForegroundColor Cyan
+$icon = Join-Path $PSScriptRoot "assets\icon.ico"
+if (-not (Test-Path $icon)) {
+    Write-Host "==> Generating assets\icon.ico" -ForegroundColor Cyan
+    $env:QT_QPA_PLATFORM = "offscreen"
+    & $py -c "import sys; from pathlib import Path; sys.path.insert(0, 'src'); from PySide6.QtGui import QGuiApplication; a = QGuiApplication([]); from serial_bridge.icon import write_ico; write_ico(Path('assets/icon.ico'))"
+    Remove-Item Env:\QT_QPA_PLATFORM
+}
+
+$modeFlag = if ($OneDir) { "--onedir" } else { "--onefile" }
+Write-Host "==> Building portable executable with PyInstaller ($modeFlag)" -ForegroundColor Cyan
 Get-Process -Name "SerialToEthernetBridge" -ErrorAction SilentlyContinue | Stop-Process -Force
 foreach ($d in "build", "dist") { if (Test-Path $d) { Remove-Item -Recurse -Force $d } }
+
 & $py -m PyInstaller --noconfirm --clean `
-    --windowed --onedir --name SerialToEthernetBridge `
+    --windowed $modeFlag --name SerialToEthernetBridge `
+    --icon $icon `
     --paths src `
     --hidden-import serial.tools.list_ports_windows `
     run_app.py
 if ($LASTEXITCODE -ne 0) { throw "PyInstaller failed" }
 
-$exe = Join-Path $PSScriptRoot "dist\SerialToEthernetBridge\SerialToEthernetBridge.exe"
+$exe = if ($OneDir) {
+    Join-Path $PSScriptRoot "dist\SerialToEthernetBridge\SerialToEthernetBridge.exe"
+} else {
+    Join-Path $PSScriptRoot "dist\SerialToEthernetBridge.exe"
+}
 if (-not (Test-Path $exe)) { throw "Build output not found: $exe" }
 
 Write-Host ""
-Write-Host "Build OK: $exe" -ForegroundColor Green
+Write-Host "Build OK (standalone portable exe): $exe" -ForegroundColor Green
 
 if ($CreateShortcut) {
     & (Join-Path $PSScriptRoot "scripts\create_desktop_shortcut.ps1") -ExePath $exe
 } else {
-    Write-Host "Run .\scripts\create_desktop_shortcut.ps1 (or create_desktop_shortcut.bat) to add a Desktop shortcut."
+    Write-Host "You can copy SerialToEthernetBridge.exe directly to your Desktop or USB drive,"
+    Write-Host "or run .\scripts\create_desktop_shortcut.ps1 to create a Desktop shortcut."
 }
 
 if ($SmokeTest) {
-    Write-Host "==> Smoke test: launching the exe for 5 seconds, then closing it" -ForegroundColor Cyan
+    Write-Host "==> Smoke test: launching the portable exe for 8 seconds, then closing it" -ForegroundColor Cyan
     $p = Start-Process -FilePath $exe -PassThru
-    Start-Sleep -Seconds 5
+    Start-Sleep -Seconds 8
     if ($p.HasExited) { throw "Executable exited prematurely with code $($p.ExitCode)" }
     Stop-Process -Id $p.Id -Force
     Write-Host "Smoke test passed." -ForegroundColor Green
 } elseif ($Launch) {
     Write-Host "==> Launching Serial-to-Ethernet Bridge..." -ForegroundColor Cyan
     $p = Start-Process -FilePath $exe -PassThru
-    Start-Sleep -Seconds 2
+    Start-Sleep -Seconds 4
     if ($p.HasExited) { throw "Executable exited prematurely with code $($p.ExitCode)" }
 }

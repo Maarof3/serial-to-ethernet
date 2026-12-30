@@ -30,18 +30,43 @@ jobs:
   build-windows:
     needs: test
     runs-on: windows-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - name: Build exe (build.ps1)
+      - name: Build single-file portable exe (build.ps1)
         shell: pwsh
         run: .\build.ps1 -Python python -SkipTests -SmokeTest
       - uses: actions/upload-artifact@v5
         with:
-          name: SerialToEthernetBridge-windows
-          path: |
-            dist/SerialToEthernetBridge/
-            scripts/create_desktop_shortcut.ps1
-            create_desktop_shortcut.bat
+          name: SerialToEthernetBridge-portable-exe
+          path: dist/SerialToEthernetBridge.exe
+      - name: Publish standalone portable .exe to GitHub Releases
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $false
+          $tag = "v1.0.0"
+          $notes = @"
+          ### Ready-to-Run Single-File Portable Windows App
+          Download **`SerialToEthernetBridge.exe`** below, place it directly on your Desktop or USB drive, and double-click to run.
+          - **Zero installation required** (no Python, no installer, no extra folders/DLLs).
+          - Settings & logs are stored in ``%LOCALAPPDATA%\SerialToEthernetBridge\``.
+          "@
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) {
+              gh release upload $tag dist/SerialToEthernetBridge.exe --clobber
+              gh release edit $tag --title "Serial-to-Ethernet Bridge $tag (Portable Windows EXE)" --notes $notes
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } else {
+              gh release create $tag dist/SerialToEthernetBridge.exe `
+                  --title "Serial-to-Ethernet Bridge $tag (Portable Windows EXE)" `
+                  --notes $notes `
+                  --latest
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }

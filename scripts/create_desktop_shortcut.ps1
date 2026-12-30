@@ -2,14 +2,15 @@
 .SYNOPSIS
   Creates a Desktop shortcut to SerialToEthernetBridge.exe.
 .PARAMETER ExePath
-  Path to the exe. Defaults to ..\dist\SerialToEthernetBridge\SerialToEthernetBridge.exe
-  relative to this script (or an exe sitting next to this script).
+  Path to the exe. Defaults to ..\dist\SerialToEthernetBridge.exe (single-file portable),
+  falling back to ..\dist\SerialToEthernetBridge\SerialToEthernetBridge.exe (--onedir).
 #>
 param([string]$ExePath)
 $ErrorActionPreference = "Stop"
 
 if (-not $ExePath) {
     $candidates = @(
+        (Join-Path $PSScriptRoot "..\dist\SerialToEthernetBridge.exe"),
         (Join-Path $PSScriptRoot "..\dist\SerialToEthernetBridge\SerialToEthernetBridge.exe"),
         (Join-Path $PSScriptRoot "SerialToEthernetBridge.exe")
     )
