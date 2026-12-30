@@ -52,7 +52,7 @@ def test_tcp_server_client_reconnect_replaces_old(make_bridge):
     assert wait_until(lambda: eng.endpoint.client_count == 1)
     c1.close()
     assert wait_until(lambda: eng.endpoint.client_count == 0)
-    assert not rec.net_status[-1][0]
+    assert wait_until(lambda: not rec.net_status[-1][0])
     with socket.create_connection(("127.0.0.1", port)) as c2:
         assert wait_until(lambda: eng.endpoint.client_count == 1)
         # a newer client replaces the existing one in single-client mode
