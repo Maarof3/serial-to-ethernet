@@ -83,7 +83,9 @@ The output is `dist\SerialToEthernetBridge\SerialToEthernetBridge.exe`. It runs 
 # or: .\scripts\create_desktop_shortcut.ps1 -ExePath "C:\Tools\SerialToEthernetBridge\SerialToEthernetBridge.exe"
 ```
 
-The script creates **Serial-to-Ethernet Bridge.lnk** on your Desktop.
+The script creates **Serial-to-Ethernet Bridge.lnk** on your Desktop. You can also double-click `create_desktop_shortcut.bat`.
+
+> **Note:** At the end of the build, the app window opens for about 5 seconds and then closes by itself. This is an automatic check that the exe starts, not a crash. When you build by double-clicking `build.bat`, the window stays open afterwards so you can read the result.
 
 > If scripts are blocked, run `powershell -ExecutionPolicy Bypass -File .\build.ps1`.
 

@@ -53,10 +53,14 @@ if ($LASTEXITCODE -ne 0) { throw "PyInstaller failed" }
 $exe = Join-Path $PSScriptRoot "dist\SerialToEthernetBridge\SerialToEthernetBridge.exe"
 if (-not (Test-Path $exe)) { throw "Build output not found: $exe" }
 
-Write-Host "==> Smoke test: launching the exe for 5 seconds" -ForegroundColor Cyan
+Write-Host "==> Smoke test: launching the exe for 5 seconds to verify it starts" -ForegroundColor Cyan
+Write-Host "    (the app window will open and then be closed automatically - this is expected)" -ForegroundColor DarkGray
 $p = Start-Process -FilePath $exe -PassThru
 Start-Sleep -Seconds 5
 if ($p.HasExited) { throw "Executable exited prematurely with code $($p.ExitCode)" }
 Stop-Process -Id $p.Id -Force
+Write-Host "    Smoke test passed - test instance closed." -ForegroundColor DarkGray
+Write-Host ""
 Write-Host "Build OK: $exe" -ForegroundColor Green
-Write-Host "Run .\scripts\create_desktop_shortcut.ps1 to add a Desktop shortcut."
+Write-Host "Run .\scripts\create_desktop_shortcut.ps1 to add a Desktop shortcut,"
+Write-Host "or double-click the exe above to start the app."
